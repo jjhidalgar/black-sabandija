@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b101b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Black Sabandija" />
+  <title>Black Sabandija — Director de Turno</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">🦎</span>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-title">Black Sabandija</h1>
+            <span class="turn-pill" id="turn-counter">Turno #1</span>
+          </div>
+          <span class="brand-sub" id="mode-indicator">🎲 Dado Virtual · 👥 7</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" id="btn-music-toggle" title="Música tensa" aria-label="Activar o desactivar música tensa">
+          <span id="music-icon">🔇</span>
+        </button>
+        <button class="icon-btn" id="btn-rules" title="Reglas rápidas" aria-label="Ver reglas rápidas">📖</button>
+        <button class="icon-btn" id="btn-settings" title="Ajustes" aria-label="Abrir ajustes">⚙️</button>
+      </div>
+    </header>
+
+    <!-- Main Dynamic Stage -->
+    <main class="stage" id="stage">
+      <!-- Screen 1: Choose Action -->
+      <section class="screen active" id="screen-choose">
+        <div class="shield-banner" id="shield-banner">
+          <div class="shield-banner-icon">🛡️</div>
+          <div class="shield-banner-text">
+            <strong>PASO 1 · ENTREGA TU ESCUDO</strong>
+            <span>Si tienes Escudo del turno anterior, devuélvelo a la mesa ahora.</span>
+          </div>
+        </div>
+
+        <div class="section-label">PASO 2 · ELIGE TU JUGADA (EN TODAS SE TIRA DADO)</div>
+
+        <div class="action-stack">
+          <button class="action-card action-emerald" data-action="save">
+            <div class="action-emoji">💰</div>
+            <div class="action-body">
+              <div class="action-head">
+                <span class="action-name">Ahorrar</span>
+                <span class="pill pill-free">Gratis</span>
+              </div>
+              <p class="action-desc">Saca <strong>2–6</strong> para cobrar <strong>+1🪙</strong>. Con <strong>1</strong> fallas.</p>
+            </div>
+            <div class="action-arrow">›</div>
+          </button>
+
+          <button class="action-card action-blue" data-action="normal">
+            <div class="action-emoji">🎲</div>
+            <div class="action-body">
+              <div class="action-head">
+                <span class="action-name">Tirada Normal</span>
+                <span class="pill pill-free">Gratis · Obligatorio</span>
+              </div>
+              <p class="action-desc">1 Cinta · 2/4 Caos · 3 Robo · 5 Espía · 6 Poder Absoluto.</p>
+            </div>
+            <div class="action-arrow">›</div>
+          </button>
+
+          <button class="action-card action-gold" id="btn-open-market">
+            <div class="action-emoji">🛒</div>
+            <div class="action-body">
+              <div class="action-head">
+                <span class="action-name">Mercado Negro</span>
+                <span class="pill pill-gold">1–2🪙</span>
+              </div>
+              <p class="action-desc">Espiar, Escudo, Abrir regalo, Robo a Medida o La Fuga.</p>
+            </div>
+            <div class="action-arrow">›</div>
+          </button>
+        </div>
+      </section>
+
+      <!-- Screen 1B: Black Market Submenu -->
+      <section class="screen" id="screen-market">
+        <button class="back-btn" id="btn-market-back">← Volver a opciones</button>
+        <div class="screen-heading">
+          <h2>🛒 Mercado Negro</h2>
+          <p>Paga primero a la banca y luego tira el dado.</p>
+        </div>
+
+        <div class="market-grid">
+          <button class="market-card" data-action="spy">
+            <div class="market-top">
+              <span class="market-title">🕵️ Espiar</span>
+              <span class="pill pill-gold">1🪙</span>
+            </div>
+            <p class="market-desc"><strong>2–6:</strong> Lees 1 papelito cerrado · <strong>1:</strong> Falla.</p>
+          </button>
+
+          <button class="market-card" data-action="shield">
+            <div class="market-top">
+              <span class="market-title">🛡️ Intentar Escudo</span>
+              <span class="pill pill-gold">1🪙</span>
+            </div>
+            <p class="market-desc"><strong>PAR (2, 4, 6):</strong> Blindado 1 turno · <strong>IMPAR:</strong> Falla.</p>
+          </button>
+
+          <button class="market-card" data-action="open">
+            <div class="market-top">
+              <span class="market-title">📦 Abrir tu Regalo</span>
+              <span class="pill pill-gold">1 / 2🪙</span>
+            </div>
+            <p class="market-desc"><span id="market-open-tiers">1º–4º: 1🪙 · 5º–7º: 2🪙</span>.<br/><strong>1:</strong> Falla · <strong>2–5:</strong> Abre · <strong>6:</strong> Abre + cambio opcional por cerrado.</p>
+          </button>
+
+          <button class="market-card" data-action="targeted_steal">
+            <div class="market-top">
+              <span class="market-title">🥷 Robo a Medida</span>
+              <span class="pill pill-gold">2🪙</span>
+            </div>
+            <p class="market-desc">Elige víctima antes. Sin 🛡️: <strong>2–6</strong> · Con 🛡️: <strong>5–6</strong>.</p>
+          </button>
+
+          <button class="market-card market-card-epic" data-action="escape">
+            <div class="market-top">
+              <span class="market-title">🏆 La Fuga</span>
+              <span class="pill pill-gold">2🪙</span>
+            </div>
+            <p class="market-desc">Solo regalo <strong>abierto</strong>. <strong>5–6</strong> (o <strong>4–6</strong> si solo quedan 2): te lo quedas y sales del juego.</p>
+          </button>
+        </div>
+      </section>
+
+      <!-- Screen 2: Roll Dice -->
+      <section class="screen" id="screen-roll">
+        <button class="back-btn" id="btn-roll-back">← Cambiar jugada</button>
+
+        <div class="roll-context" id="roll-context">
+          <div class="roll-context-badge" id="roll-badge">Gratis</div>
+          <h2 id="roll-title">Ahorrar</h2>
+          <p id="roll-hint">Necesitas sacar 2–6 para cobrar +1🪙.</p>
+        </div>
+
+        <!-- Only visible for targeted steal -->
+        <div class="target-shield-box hidden" id="target-shield-box">
+          <div class="target-shield-label">¿La víctima elegida tiene 🛡️ Escudo?</div>
+          <div class="segmented" role="group" aria-label="Estado de escudo de la víctima">
+            <button class="seg-btn active" data-shield="false" id="seg-no-shield">Sin Escudo (2–6)</button>
+            <button class="seg-btn" data-shield="true" id="seg-has-shield">🛡️ Con Escudo (5–6)</button>
+          </div>
+        </div>
+
+        <!-- Only visible for escape (Recta Final toggle) -->
+        <div class="target-shield-box hidden" id="escape-final-box">
+          <div class="target-shield-label">¿Cuántos jugadores activos quedan en la mesa?</div>
+          <div class="segmented" role="group" aria-label="Jugadores activos restantes">
+            <button class="seg-btn active" id="seg-escape-normal">3+ jugadores (5–6)</button>
+            <button class="seg-btn" id="seg-escape-final">🔥 Recta Final: 2 (4–6)</button>
+          </div>
+        </div>
+
+        <!-- Virtual Dice UI -->
+        <div class="dice-area" id="virtual-dice-area">
+          <div class="die-stage">
+            <div class="die-box" id="virtual-die" aria-live="polite">
+              <span class="die-face" id="die-face">🎲</span>
+            </div>
+          </div>
+          <button class="btn-primary btn-roll" id="btn-roll-virtual">
+            🎲 TIRAR EL DADO
+          </button>
+        </div>
+
+        <!-- Physical Dice UI -->
+        <div class="dice-area hidden" id="physical-dice-area">
+          <div class="physical-prompt">Tira vuestro dado físico y pulsa el número:</div>
+          <div class="physical-grid">
+            <button class="num-btn" data-roll="1"><span class="pip">⚀</span><span>1</span></button>
+            <button class="num-btn" data-roll="2"><span class="pip">⚁</span><span>2</span></button>
+            <button class="num-btn" data-roll="3"><span class="pip">⚂</span><span>3</span></button>
+            <button class="num-btn" data-roll="4"><span class="pip">⚃</span><span>4</span></button>
+            <button class="num-btn" data-roll="5"><span class="pip">⚄</span><span>5</span></button>
+            <button class="num-btn" data-roll="6"><span class="pip">⚅</span><span>6</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Screen 3: Result -->
+      <section class="screen" id="screen-result">
+        <button class="back-btn hidden" id="btn-fix-roll">← Corregir dado físico</button>
+
+        <div class="result-card" id="result-card">
+          <div class="result-top">
+            <span class="result-die-pill" id="result-die-pill">🎲 6</span>
+            <span class="result-status-pill" id="result-status-pill">¡ÉXITO!</span>
+          </div>
+          <div class="result-icon" id="result-icon">🎉</div>
+          <h2 class="result-title" id="result-title">¡Título del resultado!</h2>
+          <p class="result-desc" id="result-desc">Instrucciones claras aquí.</p>
+          <div class="result-steps" id="result-steps"></div>
+        </div>
+
+        <!-- Chaos Card Reveal Area (shown only on Normal Roll 2 or 4) -->
+        <div class="chaos-box hidden" id="chaos-box">
+          <button class="btn-chaos" id="btn-draw-chaos">
+            🃏 REVELAR CARTA DE CAOS
+          </button>
+          <div class="chaos-card hidden" id="chaos-card">
+            <div class="chaos-tag">🃏 CARTA DE CAOS</div>
+            <div class="chaos-icon" id="chaos-icon">🏹</div>
+            <h3 class="chaos-title" id="chaos-title">Robin Hood</h3>
+            <p class="chaos-desc" id="chaos-desc"></p>
+          </div>
+        </div>
+
+        <button class="btn-primary btn-next" id="btn-next-turn">
+          ➡️ SIGUIENTE TURNO
+        </button>
+      </section>
+    </main>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop hidden" id="modal-settings" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="settings-title">⚙️ Ajustes</h2>
+        <button class="close-btn" data-close="modal-settings" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="setting-group">
+          <label class="setting-label">Modo de Dado</label>
+          <p class="setting-help">Elige si tirar el dado animado en el móvil o introducir el número de vuestro dado físico.</p>
+          <div class="segmented">
+            <button class="seg-btn" id="set-dice-virtual" data-dice-mode="virtual">🎲 Dado Virtual</button>
+            <button class="seg-btn" id="set-dice-physical" data-dice-mode="physical">🔢 Dado Físico</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">👥 Número de jugadores</div>
+            <div class="setting-help" id="setting-tiers-preview">Abrir regalo: 1º–4º (1🪙) · 5º–7º (2🪙)</div>
+          </div>
+          <div class="stepper">
+            <button class="step-btn" id="btn-players-minus" aria-label="Menos jugadores">−</button>
+            <span class="step-value" id="players-count">7</span>
+            <button class="step-btn" id="btn-players-plus" aria-label="Más jugadores">+</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🎵 Música de ambientación</div>
+            <div class="setting-help" id="now-playing-label">Apagada</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-music" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-group">
+          <div class="track-header-row">
+            <label class="setting-label" for="select-music-track">Pista de misterio</label>
+            <button class="mini-btn hidden" id="btn-skip-track" title="Siguiente pista">⏭️ Siguiente</button>
+          </div>
+          <select class="track-select" id="select-music-track">
+            <option value="cycle">🔀 Cycle All (Rotar todas)</option>
+            <option value="sneaky-snitch">🦝 Sneaky Snitch — Sigilo travieso</option>
+            <option value="covert-affair">🕵️ Covert Affair — Atraco elegante</option>
+            <option value="hidden-agenda">🎭 Hidden Agenda — Intriga y sospecha</option>
+            <option value="spy-glass">🎷 Spy Glass — Detective noir</option>
+            <option value="synth-heist">🎛️ Pulso Clandestino — Sintetizador</option>
+          </select>
+          <div class="volume-row">
+            <span class="setting-help">Volumen</span>
+            <input type="range" id="music-volume" min="10" max="100" value="40" />
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-label">🔊 Efectos de sonido</div>
+            <div class="setting-help">Dado, éxitos, pifias y cartas de caos.</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggle-sfx" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button class="btn-secondary" id="btn-new-game">🔄 Nueva Partida (Turno #1 y barajar Caos)</button>
+
+        <p class="credits-note">
+          Música CC-BY 4.0: Kevin MacLeod (incompetech.com) — Sneaky Snitch, Covert Affair, Hidden Agenda, Spy Glass.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div class="modal-backdrop hidden" id="modal-rules" role="dialog" aria-modal="true" aria-labelledby="rules-title">
+    <div class="modal modal-tall">
+      <div class="modal-header">
+        <h2 id="rules-title">📖 Reglas · Black Sabandija</h2>
+        <button class="close-btn" data-close="modal-rules" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="modal-body rules-content">
+        <p><strong>Inicio:</strong> 0🪙 cada uno, 1 regalo cerrado con un papelito doblado que describe su contenido (<strong>pégalo o átalo al lazo</strong> para que siempre viaje con el regalo).</p>
+        <p><strong>Paso 1 siempre:</strong> Si tienes 🛡️ Escudo del turno anterior, devuélvelo antes de jugar.</p>
+        <p><strong>Compensación:</strong> Siempre que alguien te robe tu regalo (incluso con un 6 al abrir), cobras <strong>+1🪙</strong> de la banca.</p>
+        <p><strong>Abrir regalo (<span id="rules-players-count">7</span> jugadores):</strong> <span id="rules-open-tiers">1º–4º: 1🪙 · 5º–7º: 2🪙</span>.</p>
+        <p><strong>Recta Final y Fin:</strong> Quien logre <strong>🏆 La Fuga</strong> (2🪙 + sacar <strong>5–6</strong> con regalo abierto, o <strong>4–6</strong> cuando solo queden 2 jugadores activos) se queda su regalo para siempre y sale del juego. Cuando solo quede 1 jugador activo, se queda el último regalo y termina la partida.</p>
+        <a class="btn-secondary rules-pdf-link" href="black-sabandija-cheatsheet.pdf" target="_blank" rel="noopener">🖨️ Descargar chuleta imprimible (PDF)</a>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "Black Sabandija — Director de Turno",
+  "short_name": "Black Sabandija",
+  "description": "Director de turno, dado, cartas de caos y música de misterio para el juego de mesa Black Sabandija.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b101b",
+  "theme_color": "#0b101b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

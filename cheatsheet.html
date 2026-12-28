@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Black Sabandija — Chuleta de Turno (4 por hoja A4)</title>
+  <style>
+    @page {
+      size: A4 portrait;
+      margin: 5mm;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #fff;
+      color: #18181b;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sheet {
+      width: 200mm;
+      height: 283mm;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 0;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+
+    .card {
+      position: relative;
+      padding: 3.6mm 4.4mm 3.2mm 4.4mm;
+      border: 0.4mm dashed #a1a1aa;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      background: #ffffff;
+      height: 141.5mm;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1.5px solid #18181b;
+      padding-bottom: 1.6mm;
+      margin-bottom: 2mm;
+    }
+
+    .title {
+      font-size: 11.5pt;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      color: #0f172a;
+    }
+
+    .subtitle {
+      font-size: 6.8pt;
+      font-weight: 600;
+      color: #52525b;
+    }
+
+    /* Step 1 Banner */
+    .step1 {
+      background: #fef3c7;
+      border: 1px solid #d97706;
+      border-radius: 2mm;
+      padding: 1.4mm 2.2mm;
+      margin-bottom: 1.7mm;
+      font-size: 7.1pt;
+      line-height: 1.22;
+      color: #78350f;
+    }
+
+    .step1 strong {
+      color: #92400e;
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+
+    /* Section */
+    .section {
+      margin-bottom: 1.5mm;
+    }
+
+    .section-title {
+      font-size: 7.1pt;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      background: #1e293b;
+      padding: 0.75mm 2mm;
+      border-radius: 1.2mm;
+      margin-bottom: 1mm;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .section-title.gold {
+      background: #b45309;
+    }
+
+    .section-title.emerald {
+      background: #047857;
+    }
+
+    .section-title .tag {
+      font-size: 6.4pt;
+      font-weight: 600;
+      opacity: 0.92;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    .row {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.5mm;
+      font-size: 6.95pt;
+      line-height: 1.24;
+      margin-bottom: 0.85mm;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .badge {
+      flex-shrink: 0;
+      display: inline-block;
+      min-width: 7.2mm;
+      text-align: center;
+      font-weight: 800;
+      font-size: 6.8pt;
+      padding: 0.3mm 1.1mm;
+      border-radius: 1mm;
+      background: #f1f5f9;
+      border: 0.6px solid #cbd5e1;
+      color: #0f172a;
+    }
+
+    .badge.chaos {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .badge.cost {
+      min-width: 9mm;
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .text strong {
+      color: #0f172a;
+    }
+
+    .muted {
+      color: #52525b;
+      font-size: 6.7pt;
+    }
+
+    .roll {
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    .fail {
+      color: #b91c1c;
+      font-weight: 700;
+    }
+
+    .ok {
+      color: #047857;
+      font-weight: 700;
+    }
+
+    /* Footer */
+    .footer {
+      border-top: 1px solid #e4e4e7;
+      padding-top: 1.4mm;
+      margin-top: 1mm;
+      font-size: 6.45pt;
+      line-height: 1.3;
+      color: #3f3f46;
+    }
+
+    .footer-line {
+      margin-bottom: 0.6mm;
+    }
+
+    .footer-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .footer strong {
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body>
+  <div class="sheet" id="sheet"></div>
+
+  <template id="card-template">
+    <article class="card">
+      <div>
+        <header class="header">
+          <div class="title">🦎 BLACK SABANDIJA</div>
+          <div class="subtitle">Inicio: 0🪙 · 1 regalo + papelito atado</div>
+        </header>
+
+        <div class="step1">
+          <strong>Paso 1 · Entregar Escudo:</strong> Si tienes 🛡️ Escudo del turno anterior, <strong>devuélvelo a la mesa</strong> antes de jugar (solo dura 1 turno).
+        </div>
+
+        <section class="section">
+          <div class="section-title emerald">
+            <span>Opción A · 💰 Ahorrar</span>
+            <span class="tag">Gratis · tiras dado</span>
+          </div>
+          <div class="row">
+            <span class="badge">🎲</span>
+            <div class="text"><span class="ok">2–6:</span> Cobras <strong>+1🪙</strong> &nbsp;·&nbsp; <span class="fail">1:</span> Pifia (no cobras nada).</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-title">
+            <span>Opción B · 🎲 Tirada Normal</span>
+            <span class="tag">Gratis · obligatorio</span>
+          </div>
+          <div class="row">
+            <span class="badge">1</span>
+            <div class="text"><strong>Cinta Transportadora:</strong> Todos pasan regalo a <strong>izq. o der.</strong> (tú eliges; 🛡️ se saltan).</div>
+          </div>
+          <div class="row">
+            <span class="badge chaos">2 / 4</span>
+            <div class="text"><strong>🃏 Carta de Caos:</strong> Saca evento al azar en la app.</div>
+          </div>
+          <div class="row">
+            <span class="badge">3</span>
+            <div class="text"><strong>El Gran Robo:</strong> Cambias tu regalo por otro sin 🛡️ <span class="muted">(víctima +1🪙)</span>.</div>
+          </div>
+          <div class="row">
+            <span class="badge">5</span>
+            <div class="text"><strong>🕵️ El Espía:</strong> Lees en secreto 1 papelito cerrado <span class="muted">(si todos abiertos, +1🪙)</span>.</div>
+          </div>
+          <div class="row">
+            <span class="badge">6</span>
+            <div class="text"><strong>Poder Absoluto:</strong> <strong>🛡️ Escudo gratis</strong> o <strong>Robo imparable</strong> <span class="muted">(rompe 🛡️; víctima +1🪙)</span>.</div>
+          </div>
+        </section>
+
+        <section class="section">
+          <div class="section-title gold">
+            <span>Opción C · 🛒 Mercado Negro</span>
+            <span class="tag">Pagas primero · tiras dado</span>
+          </div>
+          <div class="row">
+            <span class="badge cost">1🪙</span>
+            <div class="text"><strong>🕵️ Espiar:</strong> <span class="ok">2–6</span> lees 1 papelito cerrado · <span class="fail">1</span> falla.</div>
+          </div>
+          <div class="row">
+            <span class="badge cost">1🪙</span>
+            <div class="text"><strong>🛡️ Escudo:</strong> <span class="ok">PAR (2,4,6)</span> blindado 1 turno · <span class="fail">IMPAR</span> falla.</div>
+          </div>
+          <div class="row">
+            <span class="badge cost">1/2🪙</span>
+            <div class="text"><strong>📦 Abrir tu regalo</strong> <span class="muted">(1🪙 1ª mitad · 2🪙 2ª mitad)</span>:<br/>
+              <span class="fail">1</span> falla · <span class="roll">2–5</span> se abre · <span class="ok">6</span> se abre + cambio opcional por cerrado sin 🛡️ <span class="muted">(víctima +1🪙)</span>.</div>
+          </div>
+          <div class="row">
+            <span class="badge cost">2🪙</span>
+            <div class="text"><strong>🥷 Robo a Medida</strong> <span class="muted">(elige víctima antes)</span>: sin 🛡️ <span class="ok">2–6</span> · con 🛡️ <span class="ok">5–6</span> <span class="muted">(víctima +1🪙)</span>.</div>
+          </div>
+          <div class="row">
+            <span class="badge cost">2🪙</span>
+            <div class="text"><strong>🏆 La Fuga</strong> <span class="muted">(solo regalo abierto)</span>: <span class="ok">5–6</span> <span class="muted">(o <strong>4–6</strong> si solo quedan 2)</span> sales con él · <span class="fail">resto</span> falla.</div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <div class="footer-line"><strong>🃏 Caos:</strong> Robin Hood · Patata Caliente · Aduanas · Apagón · Carterista <span class="muted">(si no aplica, +1🪙)</span>.</div>
+        <div class="footer-line"><strong>Reglas clave:</strong> Si te roban cobras <strong>+1🪙</strong> · El papelito viaja atado al regalo · <strong>Fin:</strong> último activo.</div>
+      </footer>
+    </article>
+  </template>
+
+  <script>
+    const sheet = document.getElementById('sheet');
+    const tpl = document.getElementById('card-template');
+    for (let i = 0; i < 4; i++) {
+      sheet.appendChild(tpl.content.cloneNode(true));
+    }
+  </script>
+</body>
+</html>
