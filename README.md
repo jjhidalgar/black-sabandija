@@ -7,7 +7,7 @@ Director de turno web (zero-dependency, 100% offline/PWA) y chuleta imprimible p
 - `site/` — App web estática (`index.html`, `styles.css`, `app.js`, `audio.js`, `manifest.json`, `icon.svg`, pistas de audio en `music/` y `black-sabandija-cheatsheet.pdf`).
 - `cheatsheet.html` — Plantilla HTML (4 tarjetas por hoja A4) para regenerar `site/black-sabandija-cheatsheet.pdf`.
 - `Dockerfile` + `nginx.conf` — Imagen unprivileged (`nginxinc/nginx-unprivileged:1.27-alpine`, puerto `8080`).
-- `.github/workflows/docker-build.yaml` — Construye y publica `ghcr.io/jjhidalgar/white-sabandija:latest` en cada push a `main`.
+- `.github/workflows/docker-build.yaml` — Construye y publica `ghcr.io/jjhidalgar/black-sabandija:latest` en cada push a `main`.
 
 ## Desarrollo local
 

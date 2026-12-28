@@ -11,7 +11,7 @@ on:
 
 jobs:
   build:
-    name: Build & Push (white-sabandija)
+    name: Build & Push (black-sabandija)
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -37,7 +37,7 @@ jobs:
         id: meta
         uses: docker/metadata-action@v6
         with:
-          images: ghcr.io/${{ github.repository_owner }}/white-sabandija
+          images: ghcr.io/${{ github.repository_owner }}/black-sabandija
           tags: |
             type=ref,event=branch
             type=sha,format=short

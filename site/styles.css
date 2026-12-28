@@ -479,6 +479,22 @@ html, body {
   line-height: 1;
 }
 
+.die-face.die-number {
+  font-size: 3.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.die-face.die-number-wide {
+  font-size: 3rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.die-face.die-idle-label {
+  font-size: 2.5rem;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+}
+
 /* Physical Dice Buttons */
 .physical-prompt {
   font-size: 0.9rem;
@@ -492,6 +508,23 @@ html, body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
+}
+
+.physical-grid.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.physical-grid.cols-3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.physical-grid.cols-4 {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+.physical-grid.cols-5 {
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
 }
 
 .num-btn {
@@ -509,6 +542,23 @@ html, body {
   font-weight: 900;
   cursor: pointer;
   transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.num-btn.num-only {
+  padding: 18px 6px;
+  font-size: 1.55rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.physical-grid.cols-4 .num-btn.num-only {
+  padding: 15px 4px;
+  font-size: 1.4rem;
+}
+
+.physical-grid.cols-5 .num-btn.num-only {
+  padding: 12px 4px;
+  font-size: 1.2rem;
+  border-radius: 12px;
 }
 
 .num-btn .pip {
@@ -787,6 +837,22 @@ html, body {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  max-height: 82dvh;
+  overflow-y: auto;
+}
+
+.die-selector {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 4px;
+  border-radius: 12px;
+}
+
+.die-selector .seg-btn {
+  padding: 9px 4px;
+  font-size: 0.8rem;
 }
 
 .setting-group {

@@ -9,9 +9,10 @@
   <meta name="apple-mobile-web-app-title" content="Black Sabandija" />
   <title>Black Sabandija — Director de Turno</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="icon.svg" />
+  <link rel="icon" href="icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
   <link rel="manifest" href="manifest.json" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=2" />
 </head>
 <body>
   <div id="confetti-layer" class="confetti-layer" aria-hidden="true"></div>
@@ -27,7 +28,7 @@
             <h1 class="brand-title">Black Sabandija</h1>
             <span class="turn-pill" id="turn-counter">Turno #1</span>
           </div>
-          <span class="brand-sub" id="mode-indicator">🎲 Dado Virtual · 👥 7</span>
+          <span class="brand-sub" id="mode-indicator">🎲 Dado Virtual (d6) · 👥 7</span>
         </div>
       </div>
       <div class="topbar-actions">
@@ -61,7 +62,7 @@
                 <span class="action-name">Ahorrar</span>
                 <span class="pill pill-free">Gratis</span>
               </div>
-              <p class="action-desc">Saca <strong>2–6</strong> para cobrar <strong>+1🪙</strong>. Con <strong>1</strong> fallas.</p>
+              <p class="action-desc" id="choose-save-desc">Saca <strong>2–6</strong> para cobrar <strong>+1🪙</strong>. Con <strong>1</strong> fallas.</p>
             </div>
             <div class="action-arrow">›</div>
           </button>
@@ -73,7 +74,7 @@
                 <span class="action-name">Tirada Normal</span>
                 <span class="pill pill-free">Gratis · Obligatorio</span>
               </div>
-              <p class="action-desc">1 Cinta · 2/4 Caos · 3 Robo · 5 Espía · 6 Poder Absoluto.</p>
+              <p class="action-desc" id="choose-normal-desc">1 Cinta · 2/4 Caos · 3 Robo · 5 Espía · 6 Poder Absoluto.</p>
             </div>
             <div class="action-arrow">›</div>
           </button>
@@ -106,7 +107,7 @@
               <span class="market-title">🕵️ Espiar</span>
               <span class="pill pill-gold">1🪙</span>
             </div>
-            <p class="market-desc"><strong>2–6:</strong> Lees 1 papelito cerrado · <strong>1:</strong> Falla.</p>
+            <p class="market-desc" id="market-spy-desc"><strong>2–6:</strong> Lees 1 papelito cerrado · <strong>1:</strong> Falla.</p>
           </button>
 
           <button class="market-card" data-action="shield">
@@ -114,7 +115,7 @@
               <span class="market-title">🛡️ Intentar Escudo</span>
               <span class="pill pill-gold">1🪙</span>
             </div>
-            <p class="market-desc"><strong>PAR (2, 4, 6):</strong> Blindado 1 turno · <strong>IMPAR:</strong> Falla.</p>
+            <p class="market-desc" id="market-shield-desc"><strong>PAR (2, 4, 6):</strong> Blindado 1 turno · <strong>IMPAR:</strong> Falla.</p>
           </button>
 
           <button class="market-card" data-action="open">
@@ -122,7 +123,7 @@
               <span class="market-title">📦 Abrir tu Regalo</span>
               <span class="pill pill-gold">1 / 2🪙</span>
             </div>
-            <p class="market-desc"><span id="market-open-tiers">1º–4º: 1🪙 · 5º–7º: 2🪙</span>.<br/><strong>1:</strong> Falla · <strong>2–5:</strong> Abre · <strong>6:</strong> Abre + cambio opcional por cerrado.</p>
+            <p class="market-desc"><span id="market-open-tiers">1º–4º: 1🪙 · 5º–7º: 2🪙</span>.<br/><span id="market-open-ranges"><strong>1:</strong> Falla · <strong>2–5:</strong> Abre · <strong>6:</strong> Abre + cambio opcional por cerrado.</span></p>
           </button>
 
           <button class="market-card" data-action="targeted_steal">
@@ -130,7 +131,7 @@
               <span class="market-title">🥷 Robo a Medida</span>
               <span class="pill pill-gold">2🪙</span>
             </div>
-            <p class="market-desc">Elige víctima antes. Sin 🛡️: <strong>2–6</strong> · Con 🛡️: <strong>5–6</strong>.</p>
+            <p class="market-desc" id="market-steal-desc">Elige víctima antes. Sin 🛡️: <strong>2–6</strong> · Con 🛡️: <strong>5–6</strong>.</p>
           </button>
 
           <button class="market-card market-card-epic" data-action="escape">
@@ -138,7 +139,7 @@
               <span class="market-title">🏆 La Fuga</span>
               <span class="pill pill-gold">2🪙</span>
             </div>
-            <p class="market-desc">Solo regalo <strong>abierto</strong>. <strong>5–6</strong> (o <strong>4–6</strong> si solo quedan 2): te lo quedas y sales del juego.</p>
+            <p class="market-desc" id="market-escape-desc">Solo regalo <strong>abierto</strong>. <strong>5–6</strong> (o <strong>4–6</strong> si solo quedan 2): te lo quedas y sales del juego.</p>
           </button>
         </div>
       </section>
@@ -185,8 +186,8 @@
 
         <!-- Physical Dice UI -->
         <div class="dice-area hidden" id="physical-dice-area">
-          <div class="physical-prompt">Tira vuestro dado físico y pulsa el número:</div>
-          <div class="physical-grid">
+          <div class="physical-prompt" id="physical-prompt">Tira vuestro dado físico (d6) y pulsa el número:</div>
+          <div class="physical-grid cols-3" id="physical-grid">
             <button class="num-btn" data-roll="1"><span class="pip">⚀</span><span>1</span></button>
             <button class="num-btn" data-roll="2"><span class="pip">⚁</span><span>2</span></button>
             <button class="num-btn" data-roll="3"><span class="pip">⚂</span><span>3</span></button>
@@ -246,6 +247,19 @@
           <div class="segmented">
             <button class="seg-btn" id="set-dice-virtual" data-dice-mode="virtual">🎲 Dado Virtual</button>
             <button class="seg-btn" id="set-dice-physical" data-dice-mode="physical">🔢 Dado Físico</button>
+          </div>
+        </div>
+
+        <div class="setting-group">
+          <label class="setting-label">Tipo de Dado</label>
+          <p class="setting-help" id="setting-die-help">Dado clásico original de Black Sabandija.</p>
+          <div class="die-selector" id="die-selector" role="group" aria-label="Tipo de dado">
+            <button class="seg-btn" data-die-sides="4">d4</button>
+            <button class="seg-btn" data-die-sides="6">d6</button>
+            <button class="seg-btn" data-die-sides="8">d8</button>
+            <button class="seg-btn" data-die-sides="10">d10</button>
+            <button class="seg-btn" data-die-sides="12">d12</button>
+            <button class="seg-btn" data-die-sides="20">d20</button>
           </div>
         </div>
 
@@ -321,15 +335,16 @@
       <div class="modal-body rules-content">
         <p><strong>Inicio:</strong> 0🪙 cada uno, 1 regalo cerrado con un papelito doblado que describe su contenido (<strong>pégalo o átalo al lazo</strong> para que siempre viaje con el regalo).</p>
         <p><strong>Paso 1 siempre:</strong> Si tienes 🛡️ Escudo del turno anterior, devuélvelo antes de jugar.</p>
-        <p><strong>Compensación:</strong> Siempre que alguien te robe tu regalo (incluso con un 6 al abrir), cobras <strong>+1🪙</strong> de la banca.</p>
+        <p><strong>Dado activo (<span id="rules-die-label">d6</span>):</strong> <span id="rules-die-summary">1 Cinta · 2/4 Caos · 3 Robo · 5 Espía · 6 Poder Absoluto.</span></p>
+        <p><strong>Compensación:</strong> Siempre que alguien te robe tu regalo (incluso con <span id="rules-open-crit">un 6</span> al abrir), cobras <strong>+1🪙</strong> de la banca.</p>
         <p><strong>Abrir regalo (<span id="rules-players-count">7</span> jugadores):</strong> <span id="rules-open-tiers">1º–4º: 1🪙 · 5º–7º: 2🪙</span>.</p>
-        <p><strong>Recta Final y Fin:</strong> Quien logre <strong>🏆 La Fuga</strong> (2🪙 + sacar <strong>5–6</strong> con regalo abierto, o <strong>4–6</strong> cuando solo queden 2 jugadores activos) se queda su regalo para siempre y sale del juego. Cuando solo quede 1 jugador activo, se queda el último regalo y termina la partida.</p>
+        <p><strong>Recta Final y Fin:</strong> Quien logre <strong>🏆 La Fuga</strong> (2🪙 + sacar <strong id="rules-escape-normal">5–6</strong> con regalo abierto, o <strong id="rules-escape-final">4–6</strong> cuando solo queden 2 jugadores activos) se queda su regalo para siempre y sale del juego. Cuando solo quede 1 jugador activo, se queda el último regalo y termina la partida.</p>
         <a class="btn-secondary rules-pdf-link" href="black-sabandija-cheatsheet.pdf" target="_blank" rel="noopener">🖨️ Descargar chuleta imprimible (PDF)</a>
       </div>
     </div>
   </div>
 
-  <script src="audio.js"></script>
-  <script src="app.js"></script>
+  <script src="audio.js?v=2"></script>
+  <script src="app.js?v=2"></script>
 </body>
 </html>

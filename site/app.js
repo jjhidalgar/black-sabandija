@@ -1,6 +1,162 @@
 (() => {
   const DIE_PIPS = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
 
+  const VALID_DIE_SIDES = [4, 6, 8, 10, 12, 20];
+
+  const DICE_CONFIGS = {
+    4: {
+      sides: 4,
+      cols: 2,
+      usePips: false,
+      failMax: 1,         // 1 (25.0%) falla; 2–4 (75.0%) éxito
+      openCritMin: 4,     // 4 (25.0%) crítico; 2–3 (50.0%) abre normal
+      hardMin: 4,         // 4 (25.0%) rompe escudo / fuga 3+
+      finalEscapeMin: 3,  // 3–4 (50.0%) fuga Recta Final
+      evenList: '2, 4',
+      evenHint: '2 o 4',
+      helpNote: 'Rápido y agresivo (1/4 = 25%). En Tirada Normal se omite Espía (sigue en Mercado).',
+      normal: {
+        belt: [1],
+        chaos: [2],
+        steal: [3],
+        spy: [],
+        power: [4]
+      },
+      normalSummary: '1 Cinta · 2 Caos · 3 Robo · 4 Poder Absoluto (Espía solo en Mercado).'
+    },
+    6: {
+      sides: 6,
+      cols: 3,
+      usePips: true,
+      failMax: 1,         // 1 (16.7%) falla; 2–6 (83.3%) éxito
+      openCritMin: 6,     // 6 (16.7%) crítico; 2–5 (66.7%) abre normal
+      hardMin: 5,         // 5–6 (33.3%) rompe escudo / fuga 3+
+      finalEscapeMin: 4,  // 4–6 (50.0%) fuga Recta Final
+      evenList: '2, 4, 6',
+      evenHint: '2, 4 o 6',
+      helpNote: 'Dado clásico original de Black Sabandija.',
+      normal: {
+        belt: [1],
+        chaos: [2, 4],
+        steal: [3],
+        spy: [5],
+        power: [6]
+      },
+      normalSummary: '1 Cinta · 2/4 Caos · 3 Robo · 5 Espía · 6 Poder Absoluto.'
+    },
+    8: {
+      sides: 8,
+      cols: 4,
+      usePips: false,
+      failMax: 1,         // 1 (12.5%) falla; 2–8 (87.5%) éxito
+      openCritMin: 8,     // 8 (12.5%) crítico; 2–7 (75.0%) abre normal
+      hardMin: 6,         // 6–8 (37.5%) rompe escudo / fuga 3+
+      finalEscapeMin: 5,  // 5–8 (50.0%) fuga Recta Final
+      evenList: '2, 4, 6, 8',
+      evenHint: '2, 4, 6 u 8',
+      helpNote: 'Muy equilibrado (±4.2 pp en umbrales; 50% exacto en Escudo y Recta Final).',
+      normal: {
+        belt: [1],
+        chaos: [2, 3, 4],
+        steal: [5, 6],
+        spy: [7],
+        power: [8]
+      },
+      normalSummary: '1 Cinta · 2–4 Caos · 5–6 Robo · 7 Espía · 8 Poder Absoluto.'
+    },
+    10: {
+      sides: 10,
+      cols: 5,
+      usePips: false,
+      failMax: 2,         // 1–2 (20.0%) falla; 3–10 (80.0%) éxito
+      openCritMin: 9,     // 9–10 (20.0%) crítico; 3–8 (60.0%) abre normal
+      hardMin: 8,         // 8–10 (30.0%) rompe escudo / fuga 3+
+      finalEscapeMin: 6,  // 6–10 (50.0%) fuga Recta Final
+      evenList: '2, 4, …, 10',
+      evenHint: '2, 4, 6, 8 o 10',
+      helpNote: 'Escala decimal limpia (±3.3 pp en umbrales; 50% exacto en Escudo y Recta Final).',
+      normal: {
+        belt: [1, 2],
+        chaos: [3, 4, 5],
+        steal: [6, 7],
+        spy: [8],
+        power: [9, 10]
+      },
+      normalSummary: '1–2 Cinta · 3–5 Caos · 6–7 Robo · 8 Espía · 9–10 Poder Absoluto.'
+    },
+    12: {
+      sides: 12,
+      cols: 4,
+      usePips: false,
+      failMax: 2,         // 1–2 (16.7%) falla; 3–12 (83.3%) éxito
+      openCritMin: 11,    // 11–12 (16.7%) crítico; 3–10 (66.7%) abre normal
+      hardMin: 9,         // 9–12 (33.3%) rompe escudo / fuga 3+
+      finalEscapeMin: 7,  // 7–12 (50.0%) fuga Recta Final
+      evenList: '2, 4, …, 12',
+      evenHint: '2, 4, …, 12',
+      helpNote: 'Equivalente matemático exacto al d6 (0.0 pp de desviación en todas las jugadas).',
+      normal: {
+        belt: [1, 2],
+        chaos: [3, 4, 5, 6],
+        steal: [7, 8],
+        spy: [9, 10],
+        power: [11, 12]
+      },
+      normalSummary: '1–2 Cinta · 3–6 Caos · 7–8 Robo · 9–10 Espía · 11–12 Poder Absoluto.'
+    },
+    20: {
+      sides: 20,
+      cols: 5,
+      usePips: false,
+      failMax: 3,         // 1–3 (15.0%) falla; 4–20 (85.0%) éxito
+      openCritMin: 18,    // 18–20 (15.0%) crítico; 4–17 (70.0%) abre normal
+      hardMin: 14,        // 14–20 (35.0%) rompe escudo / fuga 3+
+      finalEscapeMin: 11, // 11–20 (50.0%) fuga Recta Final
+      evenList: '2, 4, …, 20',
+      evenHint: '2, 4, …, 20',
+      helpNote: 'Alta granularidad muy fiel al d6 (desviación máxima de solo 3.3 pp).',
+      normal: {
+        belt: [1, 2, 3],
+        chaos: [4, 5, 6, 7, 8, 9, 10],
+        steal: [11, 12, 13, 14],
+        spy: [15, 16, 17],
+        power: [18, 19, 20]
+      },
+      normalSummary: '1–3 Cinta · 4–10 Caos · 11–14 Robo · 15–17 Espía · 18–20 Poder Absoluto.'
+    }
+  };
+
+  function parseDieSides(raw) {
+    const n = Number(raw);
+    return VALID_DIE_SIDES.includes(n) ? n : 6;
+  }
+
+  function formatSpan(from, to) {
+    return from === to ? String(from) : `${from}–${to}`;
+  }
+
+  function getDieConfig(sides) {
+    return DICE_CONFIGS[parseDieSides(sides)];
+  }
+
+  function getDieRanges(cfg) {
+    return {
+      failRange: formatSpan(1, cfg.failMax),
+      okRange: formatSpan(cfg.failMax + 1, cfg.sides),
+      openNormalRange: formatSpan(cfg.failMax + 1, cfg.openCritMin - 1),
+      openCritRange: formatSpan(cfg.openCritMin, cfg.sides),
+      hardRange: formatSpan(cfg.hardMin, cfg.sides),
+      finalRange: formatSpan(cfg.finalEscapeMin, cfg.sides)
+    };
+  }
+
+  function getNormalOutcomeKey(cfg, roll) {
+    for (const [key, faces] of Object.entries(cfg.normal)) {
+      if (faces.includes(roll)) return key;
+    }
+    return 'power';
+  }
+
   const CHAOS_CARDS = [
     {
       id: 'robin_hood',
@@ -37,44 +193,38 @@
   const ACTION_META = {
     save: {
       title: '💰 Ahorrar',
-      badge: 'Gratis',
-      hint: 'Saca 2–6 para cobrar +1🪙. Con 1 fallas.'
+      badge: 'Gratis'
     },
     normal: {
       title: '🎲 Tirada Normal',
-      badge: 'Gratis · Obligatorio',
-      hint: '1 Cinta · 2/4 Caos · 3 Robo · 5 Espía · 6 Poder Absoluto.'
+      badge: 'Gratis · Obligatorio'
     },
     spy: {
       title: '🕵️ Espiar',
-      badge: 'Paga 1🪙',
-      hint: 'Paga 1🪙 a la banca. Saca 2–6 para leer en secreto 1 papelito cerrado.'
+      badge: 'Paga 1🪙'
     },
     shield: {
       title: '🛡️ Intentar Escudo',
-      badge: 'Paga 1🪙',
-      hint: 'Paga 1🪙 a la banca. Saca PAR (2, 4 o 6) para blindarte 1 turno.'
+      badge: 'Paga 1🪙'
     },
     open: {
       title: '📦 Abrir tu Regalo',
-      badge: 'Paga 1 / 2🪙',
-      hint: ''
+      badge: 'Paga 1 / 2🪙'
     },
     targeted_steal: {
       title: '🥷 Robo a Medida',
-      badge: 'Paga 2🪙',
-      hint: 'Elige víctima antes y paga 2🪙. Sin 🛡️: 2–6 · Con 🛡️: 5–6.'
+      badge: 'Paga 2🪙'
     },
     escape: {
       title: '🏆 La Fuga',
-      badge: 'Paga 2🪙 · Regalo abierto',
-      hint: 'Paga 2🪙 a la banca. 3+ jugadores: 5–6 · Recta Final (2 jugadores): 4–6.'
+      badge: 'Paga 2🪙 · Regalo abierto'
     }
   };
 
   // State
   const state = {
     diceMode: localStorage.getItem('bs_diceMode') || localStorage.getItem('ws_diceMode') || 'virtual',
+    dieSides: parseDieSides(localStorage.getItem('bs_dieSides')),
     musicEnabled: (localStorage.getItem('bs_musicEnabled') ?? localStorage.getItem('ws_musicEnabled')) === 'true',
     musicTrack: localStorage.getItem('bs_musicTrack') || localStorage.getItem('ws_musicTrack') || 'cycle',
     musicVolume: Math.min(100, Math.max(10, Number(localStorage.getItem('bs_musicVolume') || localStorage.getItem('ws_musicVolume')) || 40)),
@@ -99,6 +249,28 @@
     const r1 = formatRange(1, mid);
     const r2 = formatRange(mid + 1, n);
     return `${r1}: 1🪙 · ${r2}: 2🪙`;
+  }
+
+  function getActionHint(actionKey, cfg, playerCount) {
+    const r = getDieRanges(cfg);
+    switch (actionKey) {
+      case 'save':
+        return `Saca ${r.okRange} para cobrar +1🪙. Con ${r.failRange} fallas.`;
+      case 'normal':
+        return cfg.normalSummary;
+      case 'spy':
+        return `Paga 1🪙 a la banca. Saca ${r.okRange} para leer en secreto 1 papelito cerrado.`;
+      case 'shield':
+        return `Paga 1🪙 a la banca. Saca PAR (${cfg.evenHint}) para blindarte 1 turno.`;
+      case 'open':
+        return `${getOpenTiersText(playerCount)}. ${r.failRange} falla · ${r.openNormalRange} abre · ${r.openCritRange} abre + cambio opcional.`;
+      case 'targeted_steal':
+        return `Elige víctima antes y paga 2🪙. Sin 🛡️: ${r.okRange} · Con 🛡️: ${r.hardRange}.`;
+      case 'escape':
+        return `Paga 2🪙 a la banca. 3+ jugadores: ${r.hardRange} · Recta Final (2 jugadores): ${r.finalRange}.`;
+      default:
+        return '';
+    }
   }
 
   // Haptics (Android / supported devices)
@@ -198,13 +370,104 @@
     return state.chaosDeck.pop();
   }
 
+  // Die face rendering helpers
+  function renderIdleDieFace(faceEl, sides) {
+    faceEl.classList.remove('die-number', 'die-number-wide', 'die-idle-label');
+    if (sides === 6) {
+      faceEl.textContent = '🎲';
+    } else {
+      faceEl.textContent = `d${sides}`;
+      faceEl.classList.add('die-idle-label');
+    }
+  }
+
+  function renderRollDieFace(faceEl, roll, sides) {
+    faceEl.classList.remove('die-number', 'die-number-wide', 'die-idle-label');
+    if (sides === 6) {
+      faceEl.textContent = DIE_PIPS[roll];
+    } else {
+      faceEl.textContent = String(roll);
+      faceEl.classList.add(roll >= 10 ? 'die-number-wide' : 'die-number');
+    }
+  }
+
+  // Dynamically render physical die buttons (1..N)
+  function renderPhysicalGrid(cfg) {
+    const grid = $('physical-grid');
+    if (!grid) return;
+    grid.className = `physical-grid cols-${cfg.cols}`;
+    grid.innerHTML = '';
+
+    for (let i = 1; i <= cfg.sides; i++) {
+      const btn = document.createElement('button');
+      btn.className = cfg.usePips ? 'num-btn' : 'num-btn num-only';
+      btn.dataset.roll = String(i);
+      if (cfg.usePips) {
+        btn.innerHTML = `<span class="pip">${DIE_PIPS[i]}</span><span>${i}</span>`;
+      } else {
+        btn.textContent = String(i);
+      }
+      grid.appendChild(btn);
+    }
+  }
+
+  // Update all dynamic die-dependent hints/labels across the UI
+  function applyDiceUI(cfg) {
+    const r = getDieRanges(cfg);
+    const dieTag = `d${cfg.sides}`;
+
+    $('choose-save-desc').innerHTML =
+      `Saca <strong>${r.okRange}</strong> para cobrar <strong>+1🪙</strong>. Con <strong>${r.failRange}</strong> fallas.`;
+    $('choose-normal-desc').textContent = cfg.normalSummary;
+
+    $('market-spy-desc').innerHTML =
+      `<strong>${r.okRange}:</strong> Lees 1 papelito cerrado · <strong>${r.failRange}:</strong> Falla.`;
+    $('market-shield-desc').innerHTML =
+      `<strong>PAR (${cfg.evenList}):</strong> Blindado 1 turno · <strong>IMPAR:</strong> Falla.`;
+    $('market-open-ranges').innerHTML =
+      `<strong>${r.failRange}:</strong> Falla · <strong>${r.openNormalRange}:</strong> Abre · <strong>${r.openCritRange}:</strong> Abre + cambio opcional por cerrado.`;
+    $('market-steal-desc').innerHTML =
+      `Elige víctima antes. Sin 🛡️: <strong>${r.okRange}</strong> · Con 🛡️: <strong>${r.hardRange}</strong>.`;
+    $('market-escape-desc').innerHTML =
+      `Solo regalo <strong>abierto</strong>. <strong>${r.hardRange}</strong> (o <strong>${r.finalRange}</strong> si solo quedan 2): te lo quedas y sales del juego.`;
+
+    $('seg-no-shield').textContent = `Sin Escudo (${r.okRange})`;
+    $('seg-has-shield').textContent = `🛡️ Con Escudo (${r.hardRange})`;
+    $('seg-escape-normal').textContent = `3+ jugadores (${r.hardRange})`;
+    $('seg-escape-final').textContent = `🔥 Recta Final: 2 (${r.finalRange})`;
+
+    $('btn-roll-virtual').textContent = cfg.sides === 6 ? '🎲 TIRAR EL DADO' : `🎲 TIRAR D${cfg.sides}`;
+    $('physical-prompt').textContent = `Tira vuestro dado físico (${dieTag}) y pulsa el número:`;
+
+    $('setting-die-help').textContent = cfg.helpNote;
+    document.querySelectorAll('#die-selector [data-die-sides]').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.dieSides) === cfg.sides);
+    });
+
+    $('rules-die-label').textContent = dieTag;
+    $('rules-die-summary').textContent = cfg.normalSummary;
+    $('rules-open-crit').textContent = cfg.openCritMin === cfg.sides ? `un ${cfg.sides}` : r.openCritRange;
+    $('rules-escape-normal').textContent = r.hardRange;
+    $('rules-escape-final').textContent = r.finalRange;
+
+    renderPhysicalGrid(cfg);
+
+    if (state.currentAction) {
+      $('roll-hint').textContent = getActionHint(state.currentAction, cfg, state.playerCount);
+    }
+    if (!state.rolling) {
+      renderIdleDieFace($('die-face'), cfg.sides);
+    }
+  }
+
   // Settings Sync
   function applySettingsUI() {
+    const cfg = getDieConfig(state.dieSides);
     const tiersText = getOpenTiersText(state.playerCount);
 
     $('turn-counter').textContent = `Turno #${state.turnNumber}`;
     $('mode-indicator').textContent =
-      `${state.diceMode === 'virtual' ? '🎲 Dado Virtual' : '🔢 Dado Físico'} · 👥 ${state.playerCount}`;
+      `${state.diceMode === 'virtual' ? '🎲 Dado Virtual' : '🔢 Dado Físico'} (d${cfg.sides}) · 👥 ${state.playerCount}`;
 
     $('set-dice-virtual').classList.toggle('active', state.diceMode === 'virtual');
     $('set-dice-physical').classList.toggle('active', state.diceMode === 'physical');
@@ -217,6 +480,8 @@
     $('market-open-tiers').textContent = tiersText;
     $('rules-players-count').textContent = String(state.playerCount);
     $('rules-open-tiers').textContent = tiersText;
+
+    applyDiceUI(cfg);
 
     $('toggle-music').checked = state.musicEnabled;
     $('select-music-track').value = state.musicTrack;
@@ -263,6 +528,13 @@
     applySettingsUI();
   }
 
+  function setDieSides(sides) {
+    if (state.rolling) return;
+    state.dieSides = parseDieSides(sides);
+    localStorage.setItem('bs_dieSides', String(state.dieSides));
+    applySettingsUI();
+  }
+
   function setMusicEnabled(enabled) {
     state.musicEnabled = enabled;
     localStorage.setItem('bs_musicEnabled', String(enabled));
@@ -299,14 +571,12 @@
     state.escapeFinalTwo = false;
     state.chaosRevealed = false;
     const meta = ACTION_META[actionKey];
+    const cfg = getDieConfig(state.dieSides);
 
     $('roll-badge').textContent = meta.badge;
     $('roll-title').textContent = meta.title;
-    $('roll-hint').textContent =
-      actionKey === 'open'
-        ? `${getOpenTiersText(state.playerCount)}. 1 falla · 2–5 abre · 6 abre + cambio opcional.`
-        : meta.hint;
-    $('die-face').textContent = '🎲';
+    $('roll-hint').textContent = getActionHint(actionKey, cfg, state.playerCount);
+    renderIdleDieFace($('die-face'), cfg.sides);
 
     const shieldBox = $('target-shield-box');
     const isSteal = actionKey === 'targeted_steal';
@@ -329,16 +599,24 @@
   }
 
   // Evaluate Outcome
-  function evaluateOutcome(action, roll) {
+  function evaluateOutcome(action, roll, opts = {}) {
+    const cfg = getDieConfig(opts.sides ?? state.dieSides);
+    const targetHasShield = opts.targetHasShield ?? state.targetHasShield;
+    const escapeFinalTwo = opts.escapeFinalTwo ?? state.escapeFinalTwo;
+    const playerCount = opts.playerCount ?? state.playerCount;
+    const r = getDieRanges(cfg);
+
     switch (action) {
       case 'save':
-        if (roll === 1) {
+        if (roll <= cfg.failMax) {
           return {
             tone: 'fail',
             status: '¡PIFIA!',
             icon: '💸',
             title: 'Te tropiezas… ¡sin moneda!',
-            desc: 'Has sacado un 1. No cobras nada este turno.',
+            desc: cfg.failMax === 1
+              ? 'Has sacado un 1. No cobras nada este turno.'
+              : `Has sacado un ${roll} (${r.failRange} falla). No cobras nada este turno.`,
             steps: ['Pasa el turno al siguiente jugador.']
           };
         }
@@ -351,8 +629,9 @@
           steps: ['Coge <strong>+1🪙</strong> de la banca y pasa el turno.']
         };
 
-      case 'normal':
-        if (roll === 1) {
+      case 'normal': {
+        const outcomeKey = getNormalOutcomeKey(cfg, roll);
+        if (outcomeKey === 'belt') {
           return {
             tone: 'success',
             status: 'ACCIÓN DE MESA',
@@ -365,7 +644,7 @@
             ]
           };
         }
-        if (roll === 2 || roll === 4) {
+        if (outcomeKey === 'chaos') {
           return {
             tone: 'chaos',
             status: '¡CAOS!',
@@ -376,7 +655,7 @@
             isChaos: true
           };
         }
-        if (roll === 3) {
+        if (outcomeKey === 'steal') {
           return {
             tone: 'success',
             status: 'OBLIGATORIO',
@@ -390,7 +669,7 @@
             ]
           };
         }
-        if (roll === 5) {
+        if (outcomeKey === 'spy') {
           return {
             tone: 'success',
             status: 'INTELIGENCIA',
@@ -414,15 +693,18 @@
             '<strong>Opción 2:</strong> <strong>Robo imparable</strong> — cambia tu regalo por el de quien quieras, incluso rompiendo su 🛡️ Escudo (víctima cobra <strong>+1🪙</strong>).'
           ]
         };
+      }
 
       case 'spy':
-        if (roll === 1) {
+        if (roll <= cfg.failMax) {
           return {
             tone: 'fail',
             status: '¡PIFIA!',
             icon: '👀',
             title: '¡Te pillan fisgoneando!',
-            desc: 'Pierdes la moneda y no puedes mirar ningún papelito.',
+            desc: cfg.failMax === 1
+              ? 'Pierdes la moneda y no puedes mirar ningún papelito.'
+              : `Has sacado un ${roll} (${r.failRange} falla). Pierdes la moneda y no puedes mirar ningún papelito.`,
             steps: ['Asegúrate de haber pagado <strong>1🪙</strong> a la banca.']
           };
         }
@@ -462,26 +744,31 @@
         };
 
       case 'open':
-        if (roll === 1) {
+        if (roll <= cfg.failMax) {
           return {
             tone: 'fail',
             status: '¡PIFIA!',
             icon: '📦',
             title: '¡El celo resiste!',
-            desc: 'Has sacado un 1. Pierdes las monedas y tu regalo sigue CERRADO.',
-            steps: [`Paga el coste actual (<strong>${getOpenTiersText(state.playerCount)}</strong>) y pasa el turno.`]
+            desc: cfg.failMax === 1
+              ? 'Has sacado un 1. Pierdes las monedas y tu regalo sigue CERRADO.'
+              : `Has sacado un ${roll} (${r.failRange} falla). Pierdes las monedas y tu regalo sigue CERRADO.`,
+            steps: [`Paga el coste actual (<strong>${getOpenTiersText(playerCount)}</strong>) y pasa el turno.`]
           };
         }
-        if (roll === 6) {
+        if (roll >= cfg.openCritMin) {
+          const privLabel = cfg.openCritMin === cfg.sides
+            ? `Privilegio del ${cfg.sides}:`
+            : `Privilegio del crítico (${r.openCritRange}):`;
           return {
             tone: 'epic',
-            status: '¡CRÍTICO 6!',
+            status: `¡CRÍTICO ${roll}!`,
             icon: '✨',
             title: '¡Unboxing con privilegio!',
             desc: 'Abre tu regalo delante de todos. ¡Si no te gusta, puedes cambiarlo al instante!',
             steps: [
               'Abre tu regalo para que toda la mesa lo vea.',
-              '<strong>Privilegio del 6:</strong> si lo odias, puedes <strong>cambiarlo ahora mismo por cualquier regalo CERRADO</strong> sin 🛡️ Escudo (esa víctima cobra <strong>+1🪙</strong>).'
+              `<strong>${privLabel}</strong> si lo odias, puedes <strong>cambiarlo ahora mismo por cualquier regalo CERRADO</strong> sin 🛡️ Escudo (esa víctima cobra <strong>+1🪙</strong>).`
             ]
           };
         }
@@ -495,35 +782,47 @@
         };
 
       case 'targeted_steal': {
-        const needed = state.targetHasShield ? 5 : 2;
+        const needed = targetHasShield ? cfg.hardMin : cfg.failMax + 1;
         if (roll >= needed) {
           return {
-            tone: state.targetHasShield ? 'epic' : 'success',
-            status: state.targetHasShield ? '¡ESCUDO ROTO!' : '¡ROBO EXITOSO!',
+            tone: targetHasShield ? 'epic' : 'success',
+            status: targetHasShield ? '¡ESCUDO ROTO!' : '¡ROBO EXITOSO!',
             icon: '🥷',
-            title: state.targetHasShield ? '¡Escudo hecho trizas!' : '¡Golpe limpio!',
+            title: targetHasShield ? '¡Escudo hecho trizas!' : '¡Golpe limpio!',
             desc: 'Te llevas el regalo de tu víctima e intercambias el tuyo por el suyo.',
             steps: [
-              ...(state.targetHasShield ? ['La víctima <strong>pierde su 🛡️ Escudo</strong>.'] : []),
+              ...(targetHasShield ? ['La víctima <strong>pierde su 🛡️ Escudo</strong>.'] : []),
               'Intercambia tu regalo por el de la víctima (los papelitos viajan con su regalo).',
               'La víctima cobra <strong>+1🪙 de compensación</strong> de la banca.'
             ]
           };
+        }
+        let failDesc;
+        if (targetHasShield) {
+          if (cfg.sides === 6 && cfg.hardMin === 5) {
+            failDesc = 'Necesitabas 5 o 6 para romper su 🛡️ Escudo. Pierdes las 2🪙.';
+          } else if (cfg.hardMin === cfg.sides) {
+            failDesc = `Necesitabas sacar ${cfg.sides} para romper su 🛡️ Escudo. Pierdes las 2🪙.`;
+          } else {
+            failDesc = `Necesitabas ${r.hardRange} para romper su 🛡️ Escudo. Pierdes las 2🪙.`;
+          }
+        } else {
+          failDesc = cfg.failMax === 1
+            ? 'Has sacado un 1. El robo falla y pierdes las 2🪙.'
+            : `Has sacado un ${roll} (necesitabas ${r.okRange}). El robo falla y pierdes las 2🪙.`;
         }
         return {
           tone: 'fail',
           status: '¡FALLA EL GOLPE!',
           icon: '🚨',
           title: '¡Te pillaron con las manos en la masa!',
-          desc: state.targetHasShield
-            ? 'Necesitabas 5 o 6 para romper su 🛡️ Escudo. Pierdes las 2🪙.'
-            : 'Has sacado un 1. El robo falla y pierdes las 2🪙.',
+          desc: failDesc,
           steps: ['No hay intercambio. Pasa el turno al siguiente jugador.']
         };
       }
 
       case 'escape': {
-        const needed = state.escapeFinalTwo ? 4 : 5;
+        const needed = escapeFinalTwo ? cfg.finalEscapeMin : cfg.hardMin;
         if (roll >= needed) {
           return {
             tone: 'epic',
@@ -537,12 +836,13 @@
             ]
           };
         }
+        const neededSpan = formatSpan(needed, cfg.sides);
         return {
           tone: 'fail',
           status: '¡ATRAPADO!',
           icon: '⛓️',
           title: '¡Fuga frustrada!',
-          desc: `Necesitabas ${needed}–6. Pierdes las 2🪙 y sigues en la mesa… ¡y ahora todos saben que amas ese regalo!`,
+          desc: `Necesitabas ${neededSpan}. Pierdes las 2🪙 y sigues en la mesa… ¡y ahora todos saben que amas ese regalo!`,
           steps: ['Paga <strong>2🪙</strong> a la banca y prepárate para defenderlo.']
         };
       }
@@ -560,8 +860,9 @@
   }
 
   // Render Result
-  function showResult(roll) {
-    const res = evaluateOutcome(state.currentAction, roll);
+  function showResult(roll, sides = state.dieSides) {
+    const resolvedSides = parseDieSides(sides);
+    const res = evaluateOutcome(state.currentAction, roll, { sides: resolvedSides });
     state.chaosRevealed = false;
 
     const card = $('result-card');
@@ -571,7 +872,9 @@
     if (res.tone === 'fail') card.classList.add('anim-fail');
     if (res.tone === 'epic') card.classList.add('anim-epic');
 
-    $('result-die-pill').textContent = `${DIE_PIPS[roll]} ${roll}`;
+    $('result-die-pill').textContent = resolvedSides === 6
+      ? `${DIE_PIPS[roll]} ${roll}`
+      : `🎲 d${resolvedSides} · ${roll}`;
     $('result-status-pill').textContent = res.status;
     $('result-icon').textContent = res.icon;
     $('result-title').textContent = res.title;
@@ -625,6 +928,7 @@
   function triggerVirtualRoll() {
     if (state.rolling) return;
     state.rolling = true;
+    const sides = state.dieSides;
     const dieBox = $('virtual-die');
     const dieFace = $('die-face');
     const rollBtn = $('btn-roll-virtual');
@@ -635,19 +939,19 @@
     let ticks = 0;
     const totalTicks = 12;
     const timer = setInterval(() => {
-      const preview = Math.floor(Math.random() * 6) + 1;
-      dieFace.textContent = DIE_PIPS[preview];
+      const preview = Math.floor(Math.random() * sides) + 1;
+      renderRollDieFace(dieFace, preview, sides);
       window.sabandijaAudio.playRollTick();
       if (ticks % 3 === 0) vibrate(12);
       ticks++;
       if (ticks >= totalTicks) {
         clearInterval(timer);
-        const finalRoll = Math.floor(Math.random() * 6) + 1;
-        dieFace.textContent = DIE_PIPS[finalRoll];
+        const finalRoll = Math.floor(Math.random() * sides) + 1;
+        renderRollDieFace(dieFace, finalRoll, sides);
         dieBox.classList.remove('rolling');
         rollBtn.disabled = false;
         state.rolling = false;
-        setTimeout(() => showResult(finalRoll), 180);
+        setTimeout(() => showResult(finalRoll, sides), 180);
       }
     }, 65);
   }
@@ -697,11 +1001,12 @@
 
   $('btn-roll-virtual').addEventListener('click', triggerVirtualRoll);
 
-  document.querySelectorAll('.num-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const roll = Number(btn.dataset.roll);
-      showResult(roll);
-    });
+  $('physical-grid').addEventListener('click', (e) => {
+    const btn = e.target.closest('.num-btn');
+    if (!btn) return;
+    const roll = Number(btn.dataset.roll);
+    if (!Number.isInteger(roll) || roll < 1 || roll > state.dieSides) return;
+    showResult(roll, state.dieSides);
   });
 
   $('btn-draw-chaos').addEventListener('click', () => {
@@ -749,6 +1054,9 @@
 
   $('set-dice-virtual').addEventListener('click', () => setDiceMode('virtual'));
   $('set-dice-physical').addEventListener('click', () => setDiceMode('physical'));
+  document.querySelectorAll('#die-selector [data-die-sides]').forEach((btn) => {
+    btn.addEventListener('click', () => setDieSides(Number(btn.dataset.dieSides)));
+  });
   $('btn-players-minus').addEventListener('click', () => setPlayerCount(state.playerCount - 1));
   $('btn-players-plus').addEventListener('click', () => setPlayerCount(state.playerCount + 1));
   $('toggle-music').addEventListener('change', (e) => setMusicEnabled(e.target.checked));
@@ -773,6 +1081,19 @@
       showToast(`🎵 ${prefix}${track.name}`);
     }
   });
+
+  // Expose dice engine for verification / debugging
+  window.sabandijaDice = {
+    VALID_DIE_SIDES,
+    DICE_CONFIGS,
+    parseDieSides,
+    formatSpan,
+    getDieConfig,
+    getDieRanges,
+    getNormalOutcomeKey,
+    getActionHint,
+    evaluateOutcome
+  };
 
   // Initial setup
   window.sabandijaAudio.setTrack(state.musicTrack);
